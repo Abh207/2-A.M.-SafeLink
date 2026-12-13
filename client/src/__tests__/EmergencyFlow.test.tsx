@@ -45,10 +45,16 @@ describe('SafeLink Full Auth Page (/safelink/auth), Global Sync & Emergency Flow
     renderApp('/safelink');
 
     // 1. Click Sign In / Sign Up -> dedicated /safelink/auth page (no modal)
-    expect(await screen.findByTestId('navbar-brand-logo')).toHaveAttribute('src', '/safelink-logo.png');
+    expect(await screen.findByTestId('navbar-brand-logo')).toHaveAttribute(
+      'src',
+      `${import.meta.env.BASE_URL}safelink-logo.png`
+    );
     await user.click(await screen.findByTestId('navbar-signin-btn'));
     expect(await screen.findByText('Welcome to 2 A.M. SafeLink')).toBeInTheDocument();
-    expect(screen.getByTestId('auth-brand-logo')).toHaveAttribute('src', '/safelink-logo.png');
+    expect(screen.getByTestId('auth-brand-logo')).toHaveAttribute(
+      'src',
+      `${import.meta.env.BASE_URL}safelink-logo.png`
+    );
 
     // Fill Sign Up form (zero pre-filled dummy values)
     expect(screen.getByLabelText('Full Name')).toHaveValue('');
@@ -156,7 +162,10 @@ describe('SafeLink Full Auth Page (/safelink/auth), Global Sync & Emergency Flow
     await user.click(screen.getByTestId('submit-emergency-btn'));
 
     expect(await screen.findByTestId('submitted-incident-id')).toHaveTextContent('#SL-205');
-    expect(screen.getByTestId('receipt-brand-logo')).toHaveAttribute('src', '/safelink-logo.png');
+    expect(screen.getByTestId('receipt-brand-logo')).toHaveAttribute(
+      'src',
+      `${import.meta.env.BASE_URL}safelink-logo.png`
+    );
     expect(screen.getByTestId('submitted-eta').textContent).toMatch(/^(19|20):/);
 
     await user.click(screen.getByTestId('view-in-incidents-btn'));

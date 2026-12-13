@@ -1,7 +1,7 @@
 // SafeLink Static-Shell Service Worker
 // Caches ONLY static shell resources (never API incident data or user PII).
 const CACHE_NAME = 'safelink-static-v1';
-const STATIC_SHELL = ['/', '/index.html'];
+const STATIC_SHELL = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -27,7 +27,7 @@ self.addEventListener('fetch', (event) => {
   }
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('/index.html'))
+      fetch(event.request).catch(() => caches.match('./index.html'))
     );
   }
 });

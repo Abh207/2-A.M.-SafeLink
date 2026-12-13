@@ -409,7 +409,7 @@ export function EmergencyDetailsPage() {
               }`}
             >
               <img
-                src="/safelink-logo.png"
+                src={`${import.meta.env.BASE_URL}safelink-logo.png`}
                 alt="2 A.M. SafeLink Logo"
                 data-testid="receipt-brand-logo"
                 className="h-12 w-12 object-contain"

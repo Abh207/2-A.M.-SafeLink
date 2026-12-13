@@ -178,7 +178,7 @@ export function SafeLinkPage() {
                   }`}
                 >
                   <img
-                    src="/safelink-logo.png"
+                    src={`${import.meta.env.BASE_URL}safelink-logo.png`}
                     alt="2 A.M. SafeLink Logo"
                     data-testid="navbar-brand-logo"
                     className="h-9 w-9 object-contain"

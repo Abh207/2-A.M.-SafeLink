@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SafeLinkProvider } from './context/SafeLinkContext';
 import { TouchShell } from './components/TouchShell';
@@ -150,12 +150,12 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AuthProvider>
         <SafeLinkProvider>
           <AppRoutes />
         </SafeLinkProvider>
       </AuthProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

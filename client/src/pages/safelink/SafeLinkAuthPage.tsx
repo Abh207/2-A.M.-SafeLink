@@ -213,7 +213,7 @@ export function SafeLinkAuthPage() {
                 }`}
               >
                 <img
-                  src="/safelink-logo.png"
+                  src={`${import.meta.env.BASE_URL}safelink-logo.png`}
                   alt="2 A.M. SafeLink Logo"
                   data-testid="auth-brand-logo"
                   className="h-14 w-14 object-contain"
