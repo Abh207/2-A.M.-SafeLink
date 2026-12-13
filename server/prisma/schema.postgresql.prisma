@@ -1,0 +1,235 @@
+// Production PostgreSQL Prisma Schema
+// Swap this file into schema.prisma and set DATABASE_URL to your PostgreSQL instance.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  RESPONDER
+  ADMIN
+}
+
+enum EmergencyCategory {
+  FEVER_DIZZINESS
+  PAIN_INJURY
+  SECURITY_THREAT
+  ACUTE_DISTRESS
+}
+
+enum EmergencySeverity {
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentStatus {
+  CREATED
+  SUBMITTED
+  ACKNOWLEDGED
+  RESPONDER_ASSIGNED
+  EN_ROUTE
+  ARRIVED
+  HANDED_OVER
+  CLOSED
+}
+
+enum DispatchTargetUnit {
+  NIGHT_GUARD
+  HOSTEL_WARDEN
+  UNI_HEALTH
+  PEER_VOLUNTEER
+}
+
+enum SupportCheckIn {
+  VERY_SUPPORTED
+  OKAY
+  NEEDS_FOLLOW_UP
+}
+
+model User {
+  id             String     @id @default(cuid())
+  name           String
+  email          String     @unique
+  passwordHash   String
+  role           UserRole   @default(STUDENT)
+  responderTitle String?
+  hostelBlock    String?
+  roomPreference String?
+  phone          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  sessions           Session[]
+  studentIncidents   Incident[]            @relation("StudentIncidents")
+  assignedIncidents  Incident[]            @relation("ResponderIncidents")
+  statusTransitions  IncidentStatusEvent[]
+  auditLogs          AuditLog[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  csrfToken  String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model HostelRoom {
+  id           String   @id @default(cuid())
+  blockCode    String
+  blockName    String
+  wing         String
+  floor        Int
+  roomNumber   String
+  nightGate    String
+  staircase    String
+  entranceSide String
+  routeText    String
+  qrToken      String   @unique
+  qrVersion    Int      @default(1)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  incidents Incident[]
+
+  @@unique([blockCode, wing, roomNumber])
+  @@index([qrToken])
+}
+
+model EmergencyContact {
+  id               String   @id @default(cuid())
+  name             String
+  role             String
+  phoneNumber      String
+  hostelBlock      String?
+  activeHours      String   @default("24/7")
+  isPrimaryOffline Boolean  @default(false)
+  isVerified       Boolean  @default(false)
+  isSimulationOnly Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model FirstAidKit {
+  id             String   @id @default(cuid())
+  blockCode      String
+  floor          Int
+  wing           String
+  locationLabel  String
+  directions     String
+  itemsJson      String
+  sealStatus     String   @default("SEAL_VERIFIED")
+  lastVerifiedAt DateTime @default(now())
+  verifiedBy     String   @default("Floor Caretaker")
+  updatedAt      DateTime @updatedAt
+
+  @@unique([blockCode, floor, wing])
+}
+
+model FirstAidStep {
+  id          String            @id @default(cuid())
+  category    EmergencyCategory
+  stepNumber  Int
+  title       String
+  description String
+  safetyNote  String?
+
+  @@unique([category, stepNumber])
+}
+
+model Incident {
+  id                    String            @id @default(cuid())
+  publicRef             String            @unique
+  receiptNumber         String?           @unique
+  idempotencyKey        String            @unique
+  roomId                String
+  room                  HostelRoom        @relation(fields: [roomId], references: [id])
+  studentUserId         String?
+  studentUser           User?             @relation("StudentIncidents", fields: [studentUserId], references: [id], onDelete: SetNull)
+  category              EmergencyCategory
+  severity              EmergencySeverity
+  status                IncidentStatus    @default(SUBMITTED)
+  isSimulation          Boolean           @default(true)
+  notifyPeer            Boolean           @default(false)
+  locationVerified      Boolean           @default(false)
+  locationVerifiedAt    DateTime?
+  assignedResponderId   String?
+  assignedResponder     User?             @relation("ResponderIncidents", fields: [assignedResponderId], references: [id], onDelete: SetNull)
+  assignedResponderName String            @default("Rakesh Kumar (Night Guard) & Floor Caretaker")
+  assignedResponderRole String            @default("Night Guard & Floor Caretaker (Simulated)")
+  etaSecondsInitial     Int               @default(225)
+  etaTargetAt           DateTime
+  supportCheckIn        SupportCheckIn?
+  incidentNote          String?
+  arrivedAt             DateTime?
+  handedOverAt          DateTime?
+  closedAt              DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  dispatchEvents DispatchEvent[]
+  statusHistory  IncidentStatusEvent[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model DispatchEvent {
+  id           String             @id @default(cuid())
+  incidentId   String
+  incident     Incident           @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  targetUnit   DispatchTargetUnit
+  status       String
+  message      String
+  isSimulation Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+
+  @@unique([incidentId, targetUnit])
+  @@index([incidentId])
+}
+
+model IncidentStatusEvent {
+  id          String          @id @default(cuid())
+  incidentId  String
+  incident    Incident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  fromStatus  IncidentStatus?
+  toStatus    IncidentStatus
+  actorUserId String?
+  actorUser   User?           @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorRole   String?
+  note        String?
+  createdAt   DateTime        @default(now())
+
+  @@index([incidentId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorUser   User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorEmail  String?
+  action      String
+  targetType  String
+  targetId    String?
+  detailsJson String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}

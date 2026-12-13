@@ -1,0 +1,28 @@
+{
+  "name": "safelink-2am",
+  "version": "1.0.0",
+  "private": true,
+  "description": "P22 — 2 A.M. SafeLink: Zero-Friction Late-Night Campus Hostel Emergency Response System (Simulation Prototype)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "build": "npm --workspace=server run build && npm --workspace=client run build",
+    "start": "npm --workspace=server run start",
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "lint": "npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "db:generate": "npm --workspace=server run db:generate",
+    "db:push": "npm --workspace=server run db:push",
+    "db:migrate": "npm --workspace=server run db:migrate",
+    "db:seed": "npm --workspace=server run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

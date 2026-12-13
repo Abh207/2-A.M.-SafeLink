@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+@keyframes safelink-route-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.safelink-route-flow {
+  stroke-dasharray: 4 14;
+  animation: safelink-route-flow 1.1s linear infinite;
+}
