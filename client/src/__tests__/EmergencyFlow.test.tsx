@@ -213,4 +213,38 @@ describe('SafeLink Full Auth Page (/safelink/auth), Global Sync & Emergency Flow
     await user.click(screen.getByTestId('use-map-location-btn'));
     expect((screen.getByLabelText('Exact Location Details') as HTMLTextAreaElement).value).toContain('Girls Hostel 2');
   });
+
+  it('displays illustrative Indian sample numbers on Emergency Contacts and tests Call Now and Copy per card', async () => {
+    const user = userEvent.setup();
+    const writeTextSpy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextSpy },
+      configurable: true,
+    });
+
+    renderApp('/safelink/contacts');
+
+    expect(await screen.findByText('+91 98765 43210')).toBeInTheDocument();
+    expect(screen.getByText('+91 98765 43211')).toBeInTheDocument();
+    expect(screen.getByText('+91 98765 43212')).toBeInTheDocument();
+    expect(screen.getByText('+91 98765 43213')).toBeInTheDocument();
+
+    // Verify Call Now tel: hrefs match each contact
+    expect(screen.getByTestId('call-contact-c-1')).toHaveAttribute('href', 'tel:+919876543210');
+    expect(screen.getByTestId('call-contact-c-2')).toHaveAttribute('href', 'tel:+919876543212');
+    expect(screen.getByTestId('call-contact-c-3')).toHaveAttribute('href', 'tel:+919876543211');
+    expect(screen.getByTestId('call-contact-c-4')).toHaveAttribute('href', 'tel:+919876543213');
+
+    // Verify each Copy button copies its corresponding card number & shows toast
+    await user.click(screen.getByTestId('copy-contact-c-3'));
+    expect(writeTextSpy).toHaveBeenCalledWith('+91 98765 43211');
+    expect(await screen.findByRole('status')).toHaveTextContent('Phone number copied!');
+
+    await user.click(screen.getByTestId('copy-contact-c-4'));
+    expect(writeTextSpy).toHaveBeenCalledWith('+91 98765 43213');
+
+    // Verify Call Now on simulation contact warns that it is a demo contact
+    await user.click(screen.getByTestId('call-contact-c-1'));
+    expect(await screen.findByRole('status')).toHaveTextContent(/Demo contact only/i);
+  });
 });

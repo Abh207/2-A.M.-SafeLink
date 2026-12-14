@@ -357,7 +357,7 @@ export function SharedSafeLinkModals({
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-[#262626]"
           >
             <PhoneCall className="h-4 w-4 text-emerald-600" />
-            Call Campus Control ({primaryOffline?.phoneNumber || '+91-0000-000-200'})
+            Call Campus Control ({primaryOffline?.phoneNumber || '+91 98765 43210'})
           </a>
         </div>
       </ModalFrame>

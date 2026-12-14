@@ -146,7 +146,7 @@ async function main() {
         {
           name: '24/7 Campus Control Room (Simulation Line)',
           role: 'CONTROL_ROOM',
-          phoneNumber: '+91-0000-000-200',
+          phoneNumber: '+91 98765 43210',
           activeHours: '24/7',
           isPrimaryOffline: true,
           isVerified: false,
@@ -155,7 +155,7 @@ async function main() {
         {
           name: 'Rakesh Kumar — Night Guard (Simulation)',
           role: 'NIGHT_GUARD',
-          phoneNumber: '+91-0000-000-201',
+          phoneNumber: '+91 98765 43212',
           hostelBlock: 'BH-6',
           activeHours: '10:00 PM – 6:00 AM',
           isPrimaryOffline: false,
@@ -165,7 +165,7 @@ async function main() {
         {
           name: 'BH-6 Hostel Warden Desk (Simulation)',
           role: 'WARDEN',
-          phoneNumber: '+91-0000-000-202',
+          phoneNumber: '+91 98765 43211',
           hostelBlock: 'BH-6',
           activeHours: '24/7 On-Call',
           isPrimaryOffline: false,
@@ -175,7 +175,7 @@ async function main() {
         {
           name: 'Uni-Health Centre Duty Desk (Simulation)',
           role: 'UNI_HEALTH',
-          phoneNumber: '+91-0000-000-203',
+          phoneNumber: '+91 98765 43213',
           activeHours: '24/7 Standby Ambulance',
           isPrimaryOffline: false,
           isVerified: false,
